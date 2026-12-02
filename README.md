@@ -10,16 +10,16 @@ could. Verification is free, forever, and needs no account.
 
 ## Install
 
-```bash
-npx -y csoai-agent-plugin install
+Use Python 3 and Node.js 18 or newer. Clone this public repository and keep the checkout available to your installed skills. List the supported hosts, then install the one you use. The example selects Cursor.
+
+```sh
+git clone https://github.com/CSOAI-ORG/csoai-agent-plugin.git
+cd csoai-agent-plugin
+node bin/cli.mjs list
+node bin/cli.mjs install cursor
 ```
 
-Or from a clone:
-
-```bash
-./install.sh                 # MiniMax Code (Mavis)
-python3 factory.py install-all
-```
+Running `node bin/cli.mjs install` without a platform selects hosts detected on this machine. The installer renders and checks its files in a temporary directory before writing the selected host configuration. From a checkout without Node.js, run `python3 factory.py build`, then `python3 factory.py check` and `python3 factory.py install cursor`.
 
 ## What it gives the host
 

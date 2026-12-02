@@ -29,7 +29,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANONICAL = os.path.join(HERE, "canonical")
-PLATFORMS_DIR = os.path.join(HERE, "platforms")
+PLATFORMS_DIR = os.environ.get("CSOAI_PLUGIN_RENDER_DIR") or os.path.join(HERE, "platforms")
 MATRIX_PATH = os.path.join(HERE, "platforms.json")
 RECEIPTS = os.path.join(HERE, "receipts")
 
