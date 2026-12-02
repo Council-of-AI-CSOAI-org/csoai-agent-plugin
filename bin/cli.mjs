@@ -13,8 +13,8 @@
  *
  * Measurement, never certification. The board and verification are free, forever.
  */
-import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -26,9 +26,11 @@ const present = (p) => existsSync(expand(p));
 
 function detect(platform) {
   const t = platform.install?.to;
-  if (!t) return platform.mcp?.file ? present(platform.mcp.file) : false;
-  if (platform.family === "agent-file") return existsSync(expand(t).replace(/\/[^/]+$/, ""));
-  return existsSync(expand(t));
+  if (platform.mcp?.file && present(platform.mcp.file)) return true;
+  if (!t) return false;
+  if (present(t)) return true;
+  const parent = dirname(expand(t));
+  return platform.family === "agent-file" && parent !== homedir() && existsSync(parent);
 }
 
 const command = process.argv[2] || "list";
@@ -46,11 +48,28 @@ if (command === "list") {
 }
 
 if (command === "install") {
-  const args = ["install"];
-  if (target) args.push(target);
-  process.exit(spawnSync(process.execPath, [join(root, "factory.py"), ...args], { stdio: "inherit" }).status ?? 0);
+  const platforms = matrix.platforms.filter(p => target ? p.id === target : detect(p));
+  if (!platforms.length) {
+    console.error(target ? `Unknown platform: ${target}` : "No supported host was detected. Use list and select a platform to install.");
+    process.exit(target ? 2 : 0);
+  }
+  const renderDir = mkdtempSync(join(tmpdir(), "csoai-plugin-render-"));
+  const env = { ...process.env, CSOAI_PLUGIN_RENDER_DIR: renderDir };
+  const commands = [["build"], ["check"], ...platforms.map(p => ["install", p.id])];
+  try {
+    for (const args of commands) {
+      const child = spawnSync("python3", [join(root, "factory.py"), ...args], { env, stdio: "inherit" });
+      if (child.error) console.error(child.error.message);
+      if (child.status !== 0) {
+        process.exitCode = child.status ?? 1;
+        break;
+      }
+    }
+  } finally {
+    rmSync(renderDir, { recursive: true, force: true });
+  }
+} else {
+  console.error(`unknown command: ${command}`);
+  console.error("usage: csoai-agent-plugin [install [platform]]");
+  process.exit(2);
 }
-
-console.error(`unknown command: ${command}`);
-console.error("usage: csoai-agent-plugin [install [platform]]");
-process.exit(2);

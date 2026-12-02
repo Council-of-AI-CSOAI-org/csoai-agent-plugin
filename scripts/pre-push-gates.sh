@@ -247,6 +247,10 @@ if ! python3 scripts/axis-skill-gate.py; then
   fail=1
 fi
 
+if ! python3 scripts/check-cli-install.py; then
+  fail=1
+fi
+
 if [ "$fail" -ne 0 ]; then
   echo
   echo "  Push blocked. These are the checks that make a public package safe to run."
