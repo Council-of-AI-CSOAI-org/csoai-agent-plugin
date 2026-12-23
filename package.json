@@ -6,7 +6,7 @@
   "files": ["bin", "canonical", "platforms.json", "factory.py", "install.sh", "README.md"],
   "license": "SEE LICENSE IN README.md",
   "homepage": "https://councilof.ai/api/plugin",
-  "repository": { "type": "git", "url": "git+https://github.com/CSOAI-ORG/csoai-agent-plugin.git" },
+  "repository": { "type": "git", "url": "git+https://github.com/Council-of-AI-CSOAI-org/csoai-agent-plugin" },
   "keywords": ["ai", "measurement", "governance", "councilof-ai", "csoai", "agent-plugin", "skills", "mcp"],
   "engines": { "node": ">=18" }
 }
